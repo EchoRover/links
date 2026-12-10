@@ -476,7 +476,7 @@ function addNextAlgoTutQuiz() {
 
 window.addEventListener("DOMContentLoaded", () => {
   renderLinks1("#course-grid", linksData.courses);
-  addNextAlgoTutQuiz();
+  // addNextAlgoTutQuiz();  off since 10 Dec: tutorials ended with Tutorial 10 on 9 Dec (no Sheet 11; final-week announcement 7 Dec).
   renderUpdates();
 });
 
