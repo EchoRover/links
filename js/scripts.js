@@ -404,15 +404,11 @@ addUpdate("quizzes", "AHUL261: 10-min quiz on learning, memory, intelligence, ex
 addUpdate("assignments", "AHUL261: Intelligence reflection worksheet (7 task scores + your analysis), submit at your next tutorial, 23/11/2026", "2026-11-23");
 
 // End-semester papers from the official B.Tech Year 3 end-term schedule (V1,
-// Academics mail 1 Dec). Time = exam start; reporting is 30 min earlier.
+// Academics mail 1 Dec), CSE papers only. Time = exam start; reporting is 30 min earlier.
 addUpdate("quizzes", "AHUL261: Psychology end-sem 14:00, Lecture Hall, 17/12/2026", "2026-12-17");
 addUpdate("quizzes", "ACOL333: AI end-sem 09:00, Lecture Hall, 18/12/2026", "2026-12-18");
-addUpdate("quizzes", "ACOL106 & ACOL1101: DSA end-sem 09:00, Classroom 2 / Lecture Hall, 19/12/2026", "2026-12-19");
-addUpdate("quizzes", "ASBL100: Biology end-sem 18:00, Classroom 7 / 8, 19/12/2026", "2026-12-19");
-addUpdate("quizzes", "AENL228: Measurement & Instrumentation end-sem 09:00, Lecture Hall, 21/12/2026", "2026-12-21");
 addUpdate("quizzes", "ACOL331: OS end-sem 14:00, Classroom 3 / 2, 21/12/2026", "2026-12-21");
 addUpdate("quizzes", "ACOL351: Algorithms end-sem 09:00, Classroom 8 / 7, 22/12/2026", "2026-12-22");
-addUpdate("quizzes", "AENL226: Power Electronics end-sem 14:00, Classroom 5 / 6, 22/12/2026", "2026-12-22");
 addUpdate("quizzes", "AHUL256: Critical Thinking end-sem 09:00, Classroom 3 / 4, 23/12/2026", "2026-12-23");
 
 // Mid-sem papers from the Year 3 mid-term schedule (24-29 Oct), listed
