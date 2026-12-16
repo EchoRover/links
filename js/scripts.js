@@ -407,8 +407,8 @@ addUpdate("assignments", "AHUL261: Intelligence reflection worksheet (7 task sco
 // Academics mail 1 Dec), CSE papers only. Time = exam start; reporting is 30 min earlier.
 addUpdate("quizzes", "AHUL261: Psychology end-sem 14:00, Lecture Hall, 17/12/2026", "2026-12-17");
 addUpdate("quizzes", "ACOL333: AI end-sem 09:00, Lecture Hall, 18/12/2026", "2026-12-18");
-addUpdate("quizzes", "ACOL331: OS end-sem 14:00, Classroom 3 / 2, 21/12/2026", "2026-12-21");
-addUpdate("quizzes", "ACOL351: Algorithms end-sem 09:00, Classroom 8 / 7, 22/12/2026", "2026-12-22");
+addUpdate("quizzes", "ACOL331: OS end-sem 14:00, room per student (M1 Building): see your 15 Dec 'End-Term Exams Schedule - With classrooms' mail, 21/12/2026", "2026-12-21");
+addUpdate("quizzes", "ACOL351: Algorithms end-sem 09:00, room per student (M1 Building): see your 15 Dec 'End-Term Exams Schedule - With classrooms' mail, 22/12/2026", "2026-12-22");
 addUpdate("quizzes", "AHUL256: Critical Thinking end-sem 09:00, Classroom 3 / 4, 23/12/2026", "2026-12-23");
 
 // Mid-sem papers from the Year 3 mid-term schedule (24-29 Oct), listed
