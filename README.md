@@ -1,134 +1,112 @@
 # linkCS
 
-A quick-links hub for **IIT Delhi Abu Dhabi — B.Tech CSE Year 3** students. Every course resource, portal, and update worth clicking, on one page.
+**The campus companion for computer science students at IIT Delhi – Abu Dhabi.** When the next bus leaves, where the next class is, which rooms are free and what is for lunch, on one page made for a phone.
 
-> **Live site:** [linkcs.vercel.app](https://linkcs.vercel.app)
-> **Sister site:** [linkeen.vercel.app](https://linkeen.vercel.app) (BTech Energy Engineering)
+**[Open linkcs.vercel.app](https://linkcs.vercel.app)**
 
----
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/img/home-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="docs/img/home-phone-light.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/home-dark.webp">
+  <img src="docs/img/home-light.webp" alt="The linkCS home page: the next shuttle each way with a countdown, the next class with its room, and a card of links for each course">
+</picture>
 
-## What's on the page
+## What it does
 
-| Page | What it does |
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/bus-dark.webp"><img src="docs/img/bus-light.webp" width="32%" alt="Bus page on a phone: the bus to campus is on its way, the next two runs are listed with a reminder bell"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/week-dark.webp"><img src="docs/img/week-light.webp" width="32%" alt="Timetable page on a phone: Tuesday's lectures with a line at the current time"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/mess-dark.webp"><img src="docs/img/mess-light.webp" width="32%" alt="Mess page on a phone: the lunch dishes for Tuesday"></picture>
+</p>
+
+- **Bus.** A live countdown both ways, and a notification 10 minutes before the run you pick.
+- **Timetable.** The class on now and the one after it, with holidays and make-up days handled.
+- **Mess.** The dining hall's two-week menu. Tap a dish to report that it was wrong.
+- **Free rooms, in 3D.** Two teaching buildings, floor by floor, with each classroom and lab coloured by whether a class is in it right now. The bookings, 303 a week, come from the timetables of all 11 programmes.
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/building-dark.webp"><img src="docs/img/building-light.webp" width="760" alt="Two teaching buildings drawn in 3D with their floors pulled apart. Free classrooms and labs are green"></picture>
+</p>
+
+<sub>All pictures are the real site, with the clock set to a teaching day: Tuesday 24 November 2026, 10:20. Between semesters the class card and the timetable say that the semester is over. The mess picture leaves out the notice on that page that the menu may be wrong.</sub>
+
+## How it works
+
+There is no framework and no bundler. The facts live in JSON files, small Python scripts turn them into plain JavaScript, and the pages do the rest in the browser.
+
+```mermaid
+flowchart LR
+  A["Timetables, bus sheets,<br>menu photos"] --> B["JSON data,<br>checked"]
+  B --> C["Static pages"]
+  C --> D["Copy on the phone"]
+  E["Server functions<br>and Redis"] --> C
+```
+
+A service worker answers every tap from the phone's own copy, then asks in the background whether a newer version is live. The bus, mess, timetable and rooms pages keep working with no signal.
+
+The bus page, the home page, the hall screen and the reminder server all read the same file, [`js/bus-data.js`](js/bus-data.js), so they show the same times. A reminder is compared with the timetable again when it fires. If the run was moved, the message says so and names the nearest one.
+
+There are no accounts and no cookies. Page views are counted with a random id that the browser makes up, without the IP address. A dish report keeps the sender's IP address for one hour, so that one person cannot report the same dish many times. The quiz prediction game shows the name you type.
+
+## Tests and checks
+
+A wrong bus time leaves someone standing in the sun, so most of the care goes here.
+
+```bash
+node --test tests/*.test.mjs       # 13 tests of the time rules
+python3 tools/check.py --local     # 4 data checks, no internet needed
+python3 tools/check.py             # 6 checks, including the live site
+```
+
+The checks need `pip install pdfplumber`. Most of them exist because something once went wrong:
+
+| Check | What it catches |
 |---|---|
-| **Home** `/` | Quick-link pills, the live **class card** (what's on now / next, room, countdown), course cards, and **Updates** (assignments + quizzes, expired items auto-hide) |
-| **Bus** `/bus` | Shuttle times both ways, picked by the device's day (Mon-Thu, Friday, weekend sheets; night runs past midnight count as the previous day) |
-| **Mess** `/mess` | This week's menu off the mess sheet, with a one-tap "this dish was wrong" report |
-| **Rooms** `/rooms` | Live occupancy for every classroom and lab from all 11 programs' timetables, with a Mon-Fri switcher and floor plans |
-| **Week** `/week` | Year 3 CSE timetable as a week or day grid, G1/G2 filter |
-| **Timetables** `/timetables` | Every program's timetable sheet |
-| **3D** `/3d`, `/campus`, `/m3`, `/m4` | M3 + M4 and the campus in 3D, rooms lit by live occupancy |
-| **Predict** `/predict` | Question Prediction Machine: classmates guess which tut-sheet problems the ACOL351 quiz asks |
-| **Archive** `/archive/` | The Year 2 directory, frozen, with its own CSS |
+| Bus tests | Just after midnight, the countdown skipping the 12:20 AM bus and pointing at 7 AM |
+| Calendar tests | A make-up day showing the wrong weekday's classes |
+| `timetable` | The week on the site drifting from the college's official PDF |
+| `sheets` | Still serving an old PDF after the college has published a new one |
+| `routing` | Short links such as `/bus` failing on the live site while every local check passes |
+| `mess` | A dish under the wrong heading, or a missing day, in a menu of 782 typed-in dishes |
 
-Holidays and **make-up days** (a working day that runs another weekday's
-timetable) come from `data/institute/calendar.json`. Every page picks a
-date's classes through `classDay(date)`, never `getDay()`.
+## Run it yourself
 
----
-
-## Visual elements
-
-- **Three-layer circuit board** (SVG) — deepest layer in indigo (heavily blurred), middle in cyan (lightly blurred), top in main blue (sharp). Light pulses zip slowly along each layer's traces via `stroke-dasharray` animation.
-- **Interactive dot particles** (canvas) — 18 dots tethered to the top-layer paths. They walk along the traces, get gently pulled toward the cursor, and snap back. Pull too hard and the rope breaks — they drift freely then re-attach to the nearest path.
-- **Translucent cover** dims the circuit/dots behind the content. Removed in hide-mode.
-
----
-
-## Project structure
-
-```
-links/
-├── index.html            # home
-├── pages/                # bus, mess, rooms, week, timetables, predict, both/m3/m4, campus
-├── vercel.json           # clean URLs: /bus -> pages/bus.html, etc.
-├── css/styles.css        # theme tokens + layout
-├── js/
-│   ├── gen/              # GENERATED by tools/build_data.py + build_mess.py, do not hand-edit
-│   ├── scripts.js        # quick links, course cards, updates
-│   ├── timetable.js      # class card, room lookup
-│   ├── rooms.js  week.js  bus.js  bus-data.js  mess.js  mess-data.js  predict.js
-│   ├── building.js       # 3D viewer for m3 / m4 / both;  campus.js for the campus
-│   └── hit.js            # usage counter (see Analytics)
-├── api/                  # Vercel functions on Upstash Redis
-│   ├── hit.js            # usage counts
-│   ├── report.js         # mess "this was wrong" reports
-│   └── bets.js  answers.js   # Question Prediction Machine
-├── data/
-│   ├── linkcs/           # SOURCE: courses.json, timetable.json
-│   ├── institute/        # SOURCE: calendar.json (term, holidays, make-up days), rooms.json
-│   ├── mess/             # SOURCE: menu, service rotation, saved menus
-│   └── *-data.js         # generated room / building / campus models
-├── tools/                # build + check scripts (python, no deps)
-├── assets/               # images, timetable + campus PDFs
-├── archive/              # frozen Year 2 site
-└── extras/               # historical files
+```bash
+git clone https://github.com/EchoRover/links.git
+cd links
+python3 -m http.server 8000        # then open http://localhost:8000
 ```
 
-Static site, no bundler. The JSON under `data/` is the source of truth;
-`python3 tools/build_data.py` compiles it into `js/gen/data.js`.
+Every page opens this way, at its full path such as `/pages/bus.html`. Short links like `/bus` work only on the live site. Reminders, dish reports and the quiz prediction game need the server functions in [`api/`](api), which run on Vercel with an Upstash Redis store.
 
-### Checks
+To change a class or a holiday, edit the JSON in [`data/`](data) and run `python3 tools/build_data.py`.
 
-`python3 tools/check.py` runs every check: data, mess, internal links
-(honours `vercel.json`), timetable vs the published PDF, and routing. Run it
-before pushing; `main` deploys straight to the live site.
+<details>
+<summary>Where things are</summary>
 
-### Analytics
+| Folder | What is in it |
+|---|---|
+| `index.html`, `pages/` | The pages |
+| `js/` | Page code. `js/gen/` is written by the scripts, not by hand |
+| `data/` | Courses, timetable, calendar, menu, rooms and building shapes |
+| `api/` | Server functions: reminders, reports, the quiz prediction game, usage counts |
+| `tools/` | Build scripts and checks |
+| `tests/` | Tests of the bus, calendar and menu rules |
+| `archive/` | Last year's site, kept as it was |
 
-`js/hit.js` sends one count per page view and per link tap to `api/hit.js`.
-Counts only: no cookies, IPs or names; distinct devices are counted with a
-Redis HyperLogLog off a random per-browser id; keys expire after 400 days.
+</details>
 
-- `python3 tools/stats.py [days]` prints views, devices, hours, phone vs desktop and top links.
-- Open any page once with `?notrack=1` to stop counting your own browser (`?notrack=0` undoes it).
+## Limits
 
----
+- It is made for one class. The bus, mess and rooms pages are useful to everyone on campus, but the course cards are for Year 3 CSE.
+- The menu is typed in from photos of the sheets on the wall, and the kitchen does not always follow it.
+- A room shown as free has no class in it. Someone may still be using it.
+- The room bookings come from a separate private tool, so that one file cannot be rebuilt from this repository.
 
-## Editing data
+## Credits
 
-### Courses, timetable, holidays
+Built and maintained by [Evan Johan Tobias](https://github.com/EchoRover) since August 2025. [@velluu](https://github.com/velluu) wrote the first version of the rooms page. The sister site for energy engineering, [linkEEN](https://linkeen.vercel.app), is run by [@Bane2007](https://github.com/Bane2007).
 
-Edit the JSON, then rebuild and check:
+You are welcome to fork and adapt this. Please keep a visible link back to [linkcs.vercel.app](https://linkcs.vercel.app) and say what you changed. The college's name, logo and timetables belong to the college.
 
-- course titles, credits, LTP, links: `data/linkcs/courses.json`
-- class blocks: `data/linkcs/timetable.json`
-- term dates, holidays (`noClass`), make-up days (`makeup`, e.g. `"2026-11-30": "Thursday"`): `data/institute/calendar.json`
-
-```
-python3 tools/build_data.py && python3 tools/check.py
-```
-
-### Add an assignment or quiz
-
-Call `addUpdate(...)` anywhere in `js/scripts.js` before `DOMContentLoaded`:
-
-```js
-addUpdate("assignments", "ACOL333: Lab 1, 14/09/2026", "2026-9-14");
-addUpdate("quizzes",     "ACOL351: Quiz 1, 20/09/2026", "2026-9-20");
-```
-
-- Arg 1: `"assignments"` or `"quizzes"`
-- Arg 2: `"CODE: event text, DD/MM/YYYY"` — the colon and last comma are parsed to extract the code and date label
-- Arg 3: `"YYYY-M-D"` expiry — the item disappears after this date
-
-### Change a quick-link pill
-
-The quick-link pills are hardcoded in `index.html` under the `.hero-quick` and `.quick-secondary` sections. Edit the `<a>` tags directly.
-
----
-
-## Theming
-
-The color system uses CSS custom properties under `:root[data-theme="light"]` and `:root[data-theme="dark"]` in `css/styles.css`. Main tokens: `--coral` (primary blue), `--cyan`, `--indigo`, `--deep`, `--red`, plus `--bg`, `--fg`, `--rule` families.
-
-Theme is set on first paint from `localStorage` + `prefers-color-scheme`, then toggled with the `◐` button (persists to `localStorage`).
-
----
-
-## License
-
-Open source — fork and adapt. **Please credit.** If you reuse this,
-keep a visible link back to [linkcs.vercel.app](https://linkcs.vercel.app)
-or to [github.com/EchoRover/links](https://github.com/EchoRover/links),
-and say what you changed.
+This is a student project, not an official service of IIT Delhi – Abu Dhabi.
